@@ -8,9 +8,14 @@ import {
   registerUser,
   loginUser,
   verifyUserEmail,
+  getAuthenticatedUser,
 } from "../services/auth.service.js";
 
 import { z } from "zod";
+
+// ============================================================
+// VERIFY EMAIL VALIDATION SCHEMA
+// ============================================================
 
 const verifyEmailSchema = z.object({
   email: z
@@ -29,7 +34,6 @@ const verifyEmailSchema = z.object({
 // ============================================================
 // REGISTER CONTROLLER
 // ============================================================
-
 
 export async function register(req, res, next) {
   try {
@@ -72,7 +76,6 @@ export async function register(req, res, next) {
     return next(error);
   }
 }
-
 
 // ============================================================
 // VERIFY EMAIL CONTROLLER
@@ -132,6 +135,32 @@ export async function login(req, res, next) {
       data: {
         user: result.user,
         token: result.token,
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+// ============================================================
+// GET AUTHENTICATED USER
+// GET /api/auth/me
+// ============================================================
+
+export async function getMe(req, res, next) {
+  try {
+    const user = await getAuthenticatedUser(req.user.id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Authenticated user retrieved successfully.",
+      user: {
+        id: user.id,
+        full_name: user.full_name,
+        email: user.email,
+        role: user.role,
+        is_email_verified: user.is_email_verified,
+        created_at: user.created_at,
       },
     });
   } catch (error) {

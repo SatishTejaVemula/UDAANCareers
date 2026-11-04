@@ -1,0 +1,257 @@
+
+/* =====================================
+   UDAAN CAREERS - EMAIL VERIFICATION
+===================================== */
+
+.verify-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  background: #f3f6fa;
+}
+
+.verify-card {
+  width: 100%;
+  max-width: 490px;
+  padding: 42px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  box-shadow: 0 15px 45px rgba(11, 41, 72, 0.08);
+}
+
+/* Brand */
+
+.verify-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #153b66;
+  font-size: 21px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.verify-brand-mark {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: #153b66;
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+/* Email icon */
+
+.verify-icon {
+  width: 65px;
+  height: 65px;
+  display: grid;
+  place-items: center;
+  margin: 35px auto 22px;
+  border-radius: 50%;
+  background: #eaf1f8;
+  color: #153b66;
+  font-size: 30px;
+}
+
+/* Heading */
+
+.verify-heading {
+  margin-bottom: 28px;
+  text-align: center;
+}
+
+.verify-eyebrow {
+  margin-bottom: 10px;
+  color: #c87516;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.verify-heading h1 {
+  margin-bottom: 12px;
+  color: #153b66;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.verify-heading p {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.verify-email {
+  display: block;
+  margin-top: 7px;
+  color: #153b66;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+/* OTP inputs */
+
+.verify-otp-container {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 30px 0;
+}
+
+.verify-otp-input {
+  width: 52px;
+  height: 58px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  outline: none;
+  background: #ffffff;
+  color: #153b66;
+  font-size: 23px;
+  font-weight: 800;
+  text-align: center;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.verify-otp-input:focus {
+  border-color: #153b66;
+  box-shadow: 0 0 0 3px rgba(21, 59, 102, 0.1);
+}
+
+.verify-otp-input:disabled {
+  background: #f1f5f9;
+}
+
+/* Messages */
+
+.verify-message {
+  margin-bottom: 20px;
+  padding: 13px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.verify-error {
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.verify-success {
+  border: 1px solid #bbf7d0;
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+/* Verify button */
+
+.verify-submit-button {
+  width: 100%;
+  min-height: 50px;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  background: #153b66;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.verify-submit-button:hover:not(:disabled) {
+  background: #0b2948;
+}
+
+.verify-submit-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Resend */
+
+.verify-resend {
+  margin-top: 25px;
+  text-align: center;
+}
+
+.verify-resend p {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.verify-countdown {
+  margin-top: 9px;
+  color: #153b66 !important;
+  font-weight: 700;
+}
+
+.verify-resend-button {
+  margin-top: 9px;
+  padding: 8px 12px;
+  border: none;
+  background: transparent;
+  color: #153b66;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.verify-resend-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Navigation */
+
+.verify-back-link {
+  display: block;
+  margin-top: 24px;
+  color: #153b66;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.verify-back-link:hover {
+  text-decoration: underline;
+}
+
+.verify-disclaimer {
+  margin-top: 25px;
+  padding-top: 18px;
+  border-top: 1px solid #e2e8f0;
+  color: #94a3b8;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* Responsive */
+
+@media (max-width: 480px) {
+  .verify-card {
+    padding: 27px 18px;
+  }
+
+  .verify-otp-container {
+    gap: 6px;
+  }
+
+  .verify-otp-input {
+    width: 43px;
+    height: 52px;
+    font-size: 20px;
+  }
+
+  .verify-heading h1 {
+    font-size: 24px;
+  }
+}

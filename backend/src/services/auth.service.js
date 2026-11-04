@@ -324,3 +324,29 @@ export async function loginUser({ email, password }) {
     token,
   };
 }
+
+// ============================================================
+// GET AUTHENTICATED USER
+// ============================================================
+
+export async function getAuthenticatedUser(userId) {
+  const result = await pool.query(
+    `SELECT
+       id,
+       full_name,
+       email,
+       role,
+       is_email_verified,
+       created_at
+     FROM users
+     WHERE id = $1
+       AND is_active = TRUE`,
+    [userId]
+  );
+
+  if (result.rows.length === 0) {
+    throw createHttpError("User account not found or inactive.", 404);
+  }
+
+  return result.rows[0];
+}

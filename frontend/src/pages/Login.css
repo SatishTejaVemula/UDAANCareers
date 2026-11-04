@@ -1,0 +1,138 @@
+
+/* Authentication Pages */
+
+.auth-page {
+  min-height: 80vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 50px 20px;
+  background: #f3f6fa;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 470px;
+  padding: 40px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(11, 41, 72, 0.08);
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #153b66;
+  font-size: 20px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.auth-brand-mark {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #153b66;
+  color: #ffffff;
+  font-size: 23px;
+}
+
+.auth-heading {
+  margin: 35px 0 25px;
+}
+
+.auth-eyebrow {
+  color: #c87516;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.auth-heading h1 {
+  margin: 10px 0;
+  color: #153b66;
+  font-size: 27px;
+}
+
+.auth-heading p {
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.auth-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 20px;
+}
+
+.auth-form-group label {
+  color: #153b66;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.auth-form-group input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  outline: none;
+  font-size: 15px;
+}
+
+.auth-form-group input:focus {
+  border-color: #153b66;
+  box-shadow: 0 0 0 3px rgba(21, 59, 102, 0.1);
+}
+
+.auth-submit-button {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 8px;
+  background: #153b66;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-submit-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.auth-error {
+  margin-bottom: 20px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 14px;
+}
+
+.auth-switch {
+  margin-top: 25px;
+  color: #64748b;
+  text-align: center;
+  font-size: 14px;
+}
+
+.auth-switch a,
+.auth-back-link {
+  color: #153b66;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-back-link {
+  display: block;
+  margin-top: 20px;
+  text-align: center;
+  font-size: 14px;
+}

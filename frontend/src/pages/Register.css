@@ -1,0 +1,259 @@
+
+/* =====================================
+   UDAAN CAREERS - REGISTRATION PAGE
+===================================== */
+
+.register-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 50px 20px;
+  background: #f3f6fa;
+}
+
+.register-card {
+  width: 100%;
+  max-width: 520px;
+  padding: 42px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  box-shadow: 0 15px 45px rgba(11, 41, 72, 0.08);
+}
+
+/* Brand */
+
+.register-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #153b66;
+  font-size: 21px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.register-brand-mark {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: #153b66;
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+/* Heading */
+
+.register-heading {
+  margin: 32px 0 26px;
+}
+
+.register-eyebrow {
+  margin-bottom: 10px;
+  color: #c87516;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.register-heading h1 {
+  margin: 0 0 12px;
+  color: #153b66;
+  font-size: 29px;
+  font-weight: 800;
+}
+
+.register-heading > p:last-child {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* Form */
+
+.register-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 20px;
+}
+
+.register-form-group label {
+  color: #153b66;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.register-form-group input,
+.register-form-group select {
+  width: 100%;
+  min-height: 48px;
+  padding: 13px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  outline: none;
+  background: #ffffff;
+  color: #1e293b;
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.register-form-group input::placeholder {
+  color: #94a3b8;
+}
+
+.register-form-group input:focus,
+.register-form-group select:focus {
+  border-color: #153b66;
+  box-shadow: 0 0 0 3px rgba(21, 59, 102, 0.1);
+}
+
+/* Password */
+
+.register-password-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.register-password-wrapper input {
+  padding-right: 70px;
+}
+
+.register-password-toggle {
+  position: absolute;
+  right: 13px;
+  border: none;
+  background: transparent;
+  color: #153b66;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.register-field-hint {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Verification information */
+
+.register-information {
+  margin: 8px 0 22px;
+  padding: 15px;
+  border-left: 4px solid #c87516;
+  border-radius: 6px;
+  background: #fff8ed;
+}
+
+.register-information strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #153b66;
+  font-size: 13px;
+}
+
+.register-information p {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Error */
+
+.register-error {
+  margin-bottom: 20px;
+  padding: 13px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Submit button */
+
+.register-submit-button {
+  width: 100%;
+  min-height: 50px;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  background: #153b66;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.register-submit-button:hover:not(:disabled) {
+  background: #0b2948;
+  transform: translateY(-1px);
+}
+
+.register-submit-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Navigation links */
+
+.register-switch {
+  margin-top: 24px;
+  color: #64748b;
+  font-size: 14px;
+  text-align: center;
+}
+
+.register-switch a,
+.register-back-link {
+  color: #153b66;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.register-switch a:hover,
+.register-back-link:hover {
+  text-decoration: underline;
+}
+
+.register-back-link {
+  display: block;
+  margin-top: 18px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.register-disclaimer {
+  margin-top: 25px;
+  padding-top: 18px;
+  border-top: 1px solid #e2e8f0;
+  color: #94a3b8;
+  font-size: 11px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+  .register-page {
+    padding: 25px 14px;
+  }
+
+  .register-card {
+    padding: 26px 20px;
+  }
+
+  .register-heading h1 {
+    font-size: 25px;
+  }
+}
