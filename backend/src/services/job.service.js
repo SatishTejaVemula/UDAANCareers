@@ -1,4 +1,3 @@
-
 import { pool } from "../config/db.js";
 
 function createHttpError(message, statusCode) {
@@ -24,6 +23,7 @@ const JOB_FIELDS = `
   eligibility,
   application_url,
   source_url,
+  required_skills,
   application_deadline,
   status,
   created_at,
@@ -36,12 +36,10 @@ export async function createJobDraft(employerUserId, data) {
   try {
     await client.query("BEGIN");
 
-    // Confirm that this employer owns the selected company.
     const companyResult = await client.query(
       `SELECT id, verification_status
        FROM companies
-       WHERE id = $1
-         AND owner_user_id = $2
+       WHERE id = $1 AND owner_user_id = $2
        FOR SHARE`,
       [data.company_id, employerUserId]
     );
@@ -55,34 +53,32 @@ export async function createJobDraft(employerUserId, data) {
 
     const company = companyResult.rows[0];
 
-    // Only verified companies may publish jobs.
-    // This endpoint creates drafts only, so pending companies may prepare them.
-
     const jobResult = await client.query(
       `INSERT INTO jobs (
-         company_id,
-         posted_by,
-         title,
-         description,
-         job_type,
-         sector,
-         category,
-         location,
-         state,
-         is_remote,
-         salary_min,
-         salary_max,
-         eligibility,
-         application_url,
-         source_url,
-         application_deadline,
-         status
-       )
-       VALUES (
-         $1, $2, $3, $4, $5, $6, $7, $8, $9,
-         $10, $11, $12, $13, $14, $15, $16, 'draft'
-       )
-       RETURNING ${JOB_FIELDS}`,
+        company_id,
+        posted_by,
+        title,
+        description,
+        job_type,
+        sector,
+        category,
+        location,
+        state,
+        is_remote,
+        salary_min,
+        salary_max,
+        eligibility,
+        application_url,
+        source_url,
+        required_skills,
+        application_deadline,
+        status
+      )
+      VALUES (
+        $1, $2, $3, $4, $5, $6, $7, $8, $9,
+        $10, $11, $12, $13, $14, $15, $16, $17, 'draft'
+      )
+      RETURNING ${JOB_FIELDS}`,
       [
         company.id,
         employerUserId,
@@ -97,20 +93,20 @@ export async function createJobDraft(employerUserId, data) {
         data.salary_min ?? null,
         data.salary_max ?? null,
         data.eligibility ?? null,
-        data.application_url ?? null,
+        data.application_url,
         data.source_url ?? null,
+        data.required_skills ?? [],
         data.application_deadline ?? null,
       ]
     );
 
     await client.query("COMMIT");
-
     return jobResult.rows[0];
   } catch (error) {
     try {
       await client.query("ROLLBACK");
     } catch {
-      // The transaction may already have ended.
+      // Transaction may already have ended.
     }
 
     throw error;
@@ -130,10 +126,6 @@ export async function getEmployerJobs(employerUserId) {
 
   return result.rows;
 }
-
-
-
-
 
 export async function getPublishedJobs(filters = {}, pagination = {}) {
   const conditions = ["j.status = 'published'"];
@@ -171,7 +163,6 @@ export async function getPublishedJobs(filters = {}, pagination = {}) {
   const page = pagination.page ?? 1;
   const limit = pagination.limit ?? 10;
   const offset = (page - 1) * limit;
-
   const whereClause = conditions.join(" AND ");
 
   const countResult = await pool.query(
@@ -202,6 +193,7 @@ export async function getPublishedJobs(filters = {}, pagination = {}) {
        j.eligibility,
        j.application_url,
        j.source_url,
+       j.required_skills,
        j.application_deadline,
        j.created_at
      FROM jobs j
@@ -224,9 +216,6 @@ export async function getPublishedJobs(filters = {}, pagination = {}) {
   };
 }
 
-
-
-
 export async function publishJob(employerUserId, jobId) {
   const client = await pool.connect();
 
@@ -239,8 +228,7 @@ export async function publishJob(employerUserId, jobId) {
          j.status,
          c.verification_status
        FROM jobs j
-       INNER JOIN companies c
-         ON c.id = j.company_id
+       INNER JOIN companies c ON c.id = j.company_id
        WHERE j.id = $1
          AND c.owner_user_id = $2
        FOR UPDATE OF j`,
@@ -264,10 +252,7 @@ export async function publishJob(employerUserId, jobId) {
     }
 
     if (job.status !== "draft") {
-      throw createHttpError(
-        "Only draft jobs can be published.",
-        400
-      );
+      throw createHttpError("Only draft jobs can be published.", 400);
     }
 
     const result = await client.query(
@@ -280,13 +265,12 @@ export async function publishJob(employerUserId, jobId) {
     );
 
     await client.query("COMMIT");
-
     return result.rows[0];
   } catch (error) {
     try {
       await client.query("ROLLBACK");
     } catch {
-      // The transaction may already have ended.
+      // Transaction may already have ended.
     }
 
     throw error;
@@ -294,4 +278,17 @@ export async function publishJob(employerUserId, jobId) {
     client.release();
   }
 }
+export async function getPublishedJobById(jobId) {
+  const result = await pool.query(
+    `
+      SELECT *
+      FROM jobs
+      WHERE id = $1
+        AND status = 'published'
+      LIMIT 1
+    `,
+    [jobId]
+  );
 
+  return result.rows[0] || null;
+}

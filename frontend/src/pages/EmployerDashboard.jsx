@@ -29,6 +29,7 @@ const EMPTY_JOB = {
   eligibility: "",
   application_url: "",
   source_url: "",
+  required_skills: "",
   application_deadline: "",
 };
 
@@ -184,6 +185,12 @@ function JobForm({ companies, onSubmit, onCancel, submitting }) {
       salary_max:
         form.salary_max === "" ? null : Number(form.salary_max),
       application_deadline: form.application_deadline || null,
+      required_skills: [...new Set(
+        form.required_skills
+          .split(",")
+          .map((skill) => skill.trim())
+          .filter(Boolean)
+      )],
     };
 
     onSubmit(payload);
@@ -324,7 +331,8 @@ function JobForm({ companies, onSubmit, onCancel, submitting }) {
             name="application_url"
             value={form.application_url}
             onChange={handleChange}
-            placeholder="https://..."
+            required
+            placeholder="https://company.com/careers/apply"
           />
         </label>
 
@@ -352,6 +360,19 @@ function JobForm({ companies, onSubmit, onCancel, submitting }) {
           required
           placeholder="Describe the role, responsibilities and requirements..."
         />
+      </label>
+
+      <label>
+        Required Skills *
+        <textarea
+          name="required_skills"
+          value={form.required_skills}
+          onChange={handleChange}
+          rows={3}
+          required
+          placeholder="Java, React, Spring Boot, SQL"
+        />
+        <small>Enter each required skill separated by a comma.</small>
       </label>
 
       <label>

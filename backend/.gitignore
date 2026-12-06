@@ -1,2 +1,76 @@
+
+# ==========================================
+# UDAAN CAREERS - BACKEND
+# ==========================================
+
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+!.env.example.*
+!.env.sample
+!.env.sample.*
+
+# Node dependencies
 node_modules/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Runtime files
+*.pid
+*.pid.lock
+pids/
+
+# Test coverage
+coverage/
+.nyc_output/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+
+# Debugging
+debug/
+*.stackdump
+
+# IDE files
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Database files and backups
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.bak
+*.backup
+
+# Certificates and private keys
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+
+# Deployment configuration
+.vercel/
+.netlify/
+
+# Build output
+dist/
+build/

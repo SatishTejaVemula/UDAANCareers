@@ -13,6 +13,30 @@ const ALLOWED_FIELDS = [
   "skills",
   "experience_years",
   "education",
+  "experience",
+  "projects",
+  "certifications",
+  "linkedin_url",
+  "github_url",
+  "portfolio_url",
+];
+
+const STRING_FIELDS = [
+  "phone",
+  "city",
+  "state",
+  "headline",
+  "summary",
+  "education",
+  "linkedin_url",
+  "github_url",
+  "portfolio_url",
+];
+
+const ARRAY_FIELDS = [
+  "experience",
+  "projects",
+  "certifications",
 ];
 
 function validateProfile(body) {
@@ -28,7 +52,7 @@ function validateProfile(body) {
     return `Unsupported fields: ${unknownFields.join(", ")}.`;
   }
 
-  for (const key of ["phone", "city", "state", "headline", "summary", "education"]) {
+  for (const key of STRING_FIELDS) {
     if (
       body[key] !== undefined &&
       body[key] !== null &&
@@ -49,9 +73,26 @@ function validateProfile(body) {
   if (
     body.experience_years !== undefined &&
     (!Number.isFinite(body.experience_years) ||
-      body.experience_years < 0)
+      body.experience_years < 0 ||
+      body.experience_years > 100)
   ) {
-    return "experience_years must be a non-negative number.";
+    return "experience_years must be a number between 0 and 100.";
+  }
+
+  for (const key of ARRAY_FIELDS) {
+    if (body[key] !== undefined) {
+      if (
+        !Array.isArray(body[key]) ||
+        !body[key].every(
+          (item) =>
+            item !== null &&
+            typeof item === "object" &&
+            !Array.isArray(item)
+        )
+      ) {
+        return `${key} must be an array of objects.`;
+      }
+    }
   }
 
   return null;

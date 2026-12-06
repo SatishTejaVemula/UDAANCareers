@@ -1,4 +1,3 @@
-
 import { pool } from "../config/db.js";
 
 const COMPANY_FIELDS = `
@@ -54,10 +53,55 @@ export async function getMyCompanies(ownerUserId) {
   return result.rows;
 }
 
+
 export async function updateMyCompany(ownerUserId, companyId, data) {
   const result = await pool.query(
     `UPDATE companies
      SET
+       verification_status = CASE
+         WHEN name IS DISTINCT FROM $3
+           OR description IS DISTINCT FROM $4
+           OR website IS DISTINCT FROM $5
+           OR industry IS DISTINCT FROM $6
+           OR city IS DISTINCT FROM $7
+           OR state IS DISTINCT FROM $8
+         THEN 'pending'
+         ELSE verification_status
+       END,
+
+       verification_reason = CASE
+         WHEN name IS DISTINCT FROM $3
+           OR description IS DISTINCT FROM $4
+           OR website IS DISTINCT FROM $5
+           OR industry IS DISTINCT FROM $6
+           OR city IS DISTINCT FROM $7
+           OR state IS DISTINCT FROM $8
+         THEN NULL
+         ELSE verification_reason
+       END,
+
+       verified_at = CASE
+         WHEN name IS DISTINCT FROM $3
+           OR description IS DISTINCT FROM $4
+           OR website IS DISTINCT FROM $5
+           OR industry IS DISTINCT FROM $6
+           OR city IS DISTINCT FROM $7
+           OR state IS DISTINCT FROM $8
+         THEN NULL
+         ELSE verified_at
+       END,
+
+       verified_by = CASE
+         WHEN name IS DISTINCT FROM $3
+           OR description IS DISTINCT FROM $4
+           OR website IS DISTINCT FROM $5
+           OR industry IS DISTINCT FROM $6
+           OR city IS DISTINCT FROM $7
+           OR state IS DISTINCT FROM $8
+         THEN NULL
+         ELSE verified_by
+       END,
+
        name = $3,
        description = $4,
        website = $5,
@@ -65,9 +109,11 @@ export async function updateMyCompany(ownerUserId, companyId, data) {
        city = $7,
        state = $8,
        updated_at = NOW()
+
      WHERE id = $1
        AND owner_user_id = $2
-     RETURNING ${COMPANY_FIELDS}`,
+
+     RETURNING ${COMPANY_FIELDS}, verification_reason, verified_at, verified_by`,
     [
       companyId,
       ownerUserId,
@@ -82,6 +128,7 @@ export async function updateMyCompany(ownerUserId, companyId, data) {
 
   return result.rows[0] ?? null;
 }
+
 
 
 export async function updateCompanyVerification(companyId, status) {

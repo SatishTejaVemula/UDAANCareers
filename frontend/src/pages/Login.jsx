@@ -37,16 +37,18 @@ export default function Login() {
         body: formData,
       });
 
-      await login(response);
+      // Establish and validate the authenticated session.
+      const currentUser = await login(response);
 
-      const role = response.data.user.role;
-
-      if (role === "job_seeker") {
-        navigate("/job-seeker/dashboard", { replace: true });
-      } else if (role === "employer") {
+      // Redirect according to the verified database role.
+      if (currentUser.role === "admin") {
+        navigate("/admin/dashboard", { replace: true });
+      } else if (currentUser.role === "employer") {
         navigate("/employer/dashboard", { replace: true });
+      } else if (currentUser.role === "job_seeker") {
+        navigate("/job-seeker/dashboard", { replace: true });
       } else {
-        navigate("/", { replace: true });
+        setError("Your account does not have a recognized role.");
       }
     } catch (err) {
       setError(err.message || "Unable to log in. Please try again.");

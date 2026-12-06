@@ -1,14 +1,26 @@
 
 import { useEffect, useMemo, useState } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
+
 import { useAuth } from "./context/AuthContext";
 import { apiRequest } from "./services/api";
+
+import Navbar from "./components/Navbar";
+
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import VerifyEmail from "./pages/VerifyEmail";
 import Profile from "./pages/Profile";
 import EmployerDashboard from "./pages/EmployerDashboard";
 import JobSeekerDashboard from "./pages/JobSeekerDashboard";
+import JobSearch from "./pages/JobSearch";
+import JobDetails from "./pages/JobDetails";
+import SavedJobs from "./pages/SavedJobs";
+import MyApplications from "./pages/MyApplications";
+import ResumeGenerator from "./pages/ResumeGenerator";
+import OpportunityDetails from "./pages/OpportunityDetails";
+import AdminDashboard from "./pages/AdminDashboard";
+
 import "./App.css";
 
 const categories = [
@@ -90,22 +102,6 @@ function formatSalary(min, max) {
   return `Up to ${formatAmount(max)} / year`;
 }
 
-function formatDate(date) {
-  if (!date) return "Not specified";
-
-  const parsedDate = new Date(date);
-
-  if (Number.isNaN(parsedDate.getTime())) {
-    return "Not specified";
-  }
-
-  return parsedDate.toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
-
 function getJobLocation(job) {
   const parts = [job.location, job.state].filter(Boolean);
 
@@ -115,7 +111,9 @@ function getJobLocation(job) {
       : "Remote";
   }
 
-  return parts.length ? parts.join(", ") : "Location not specified";
+  return parts.length
+    ? parts.join(", ")
+    : "Location not specified";
 }
 
 function isFresherJob(job) {
@@ -166,22 +164,26 @@ function isITJob(job) {
   ].some((keyword) => searchableText.includes(keyword));
 }
 
+// ============================================================
+// HOME PAGE
+// ============================================================
+
 function HomePage() {
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+
   const [jobs, setJobs] = useState([]);
   const [keyword, setKeyword] = useState("");
   const [location, setLocation] = useState("");
 
   const [activeFilter, setActiveFilter] = useState("all");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchPerformed, setSearchPerformed] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [pagination, setPagination] = useState(null);
 
-  const [selectedJob, setSelectedJob] = useState(null);
-
-  // Fetch published jobs from the backend.
+  // Fetch published jobs.
   async function fetchJobs() {
     try {
       setLoading(true);
@@ -198,7 +200,9 @@ function HomePage() {
       const fetchedJobs = response?.data?.jobs;
 
       if (!Array.isArray(fetchedJobs)) {
-        throw new Error("The server returned an unexpected jobs response.");
+        throw new Error(
+          "The server returned an unexpected jobs response."
+        );
       }
 
       setJobs(fetchedJobs);
@@ -207,7 +211,8 @@ function HomePage() {
       console.error("Job fetching error:", err);
 
       setError(
-        err.message || "Unable to connect to the UDAAN Careers server."
+        err.message ||
+          "Unable to connect to the UDAAN Careers server."
       );
 
       setJobs([]);
@@ -221,7 +226,7 @@ function HomePage() {
     fetchJobs();
   }, []);
 
-  // Filter real jobs received from the backend.
+  // Filter jobs.
   const filteredJobs = useMemo(() => {
     const searchText = keyword.trim().toLowerCase();
     const searchLocation = location.trim().toLowerCase();
@@ -246,15 +251,37 @@ function HomePage() {
 
       const matchesFilter =
         activeFilter === "all" ||
-        (activeFilter === "private" && job.sector === "private") ||
+        (activeFilter === "private" &&
+          job.sector === "private") ||
         (activeFilter === "government" &&
           job.sector === "government") ||
-        (activeFilter === "fresher" && isFresherJob(job)) ||
-        (activeFilter === "it" && isITJob(job));
+        (activeFilter === "fresher" &&
+          isFresherJob(job)) ||
+        (activeFilter === "it" &&
+          isITJob(job));
 
-      return matchesKeyword && matchesLocation && matchesFilter;
+      return (
+        matchesKeyword &&
+        matchesLocation &&
+        matchesFilter
+      );
     });
   }, [jobs, keyword, location, activeFilter]);
+
+  // Job card navigation.
+  function handleJobClick(job) {
+    if (!job?.id) return;
+
+    const jobDetailsPath = `/jobs/${job.id}`;
+
+    if (isAuthenticated) {
+      navigate(jobDetailsPath);
+    } else {
+      navigate("/login", {
+        state: { from: jobDetailsPath },
+      });
+    }
+  }
 
   function scrollToJobs() {
     document.getElementById("jobs")?.scrollIntoView({
@@ -272,7 +299,6 @@ function HomePage() {
   function selectCategory(filter) {
     setActiveFilter(filter);
     setSearchPerformed(true);
-    setMobileMenuOpen(false);
     scrollToJobs();
   }
 
@@ -283,31 +309,6 @@ function HomePage() {
     setSearchPerformed(false);
   }
 
-  function closeMobileMenu() {
-    setMobileMenuOpen(false);
-  }
-
-  // Close the job details dialog with Escape.
-  useEffect(() => {
-    if (!selectedJob) return;
-
-    function handleKeyDown(event) {
-      if (event.key === "Escape") {
-        setSelectedJob(null);
-      }
-    }
-
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [selectedJob]);
-
-  const applicationUrl = selectedJob?.application_url;
-  const sourceUrl = selectedJob?.source_url;
-  const externalUrl = applicationUrl || sourceUrl;
-
   return (
     <div className="app">
 
@@ -317,69 +318,12 @@ function HomePage() {
         government website.
       </div>
 
-      {/* Navigation */}
-      <header className="navbar">
-
-        <a
-          className="brand"
-          href="#home"
-          aria-label="UDAAN Careers home"
-          onClick={closeMobileMenu}
-        >
-          <span className="brand-mark">U</span>
-
-          <span>
-            <strong>UDAAN Careers</strong>
-            <small>Explore. Apply. Grow.</small>
-          </span>
-        </a>
-
-        <button
-          className="mobile-menu-button"
-          type="button"
-          aria-label="Toggle navigation"
-          aria-expanded={mobileMenuOpen}
-          onClick={() => setMobileMenuOpen((previous) => !previous)}
-        >
-          {mobileMenuOpen ? "✕" : "☰"}
-        </button>
-
-        <nav className={`nav-links ${mobileMenuOpen ? "open" : ""}`}>
-          <a href="#home" onClick={closeMobileMenu}>Home</a>
-          <a href="#jobs" onClick={closeMobileMenu}>Find Jobs</a>
-          <a href="#categories" onClick={closeMobileMenu}>Categories</a>
-          <a href="#leadership" onClick={closeMobileMenu}>Leadership</a>
-          <a href="#government" onClick={closeMobileMenu}>
-            Government Jobs
-          </a>
-        </nav>
-
-        <div className="nav-actions">
-          <button
-            className="login-button"
-            type="button"
-            onClick={() => {
-              window.location.href = "/login";
-            }}
-          >
-            Log In
-          </button>
-
-          <button
-            className="register-button"
-            type="button"
-            onClick={() => {
-              window.location.href = "/register";
-            }}
-          >
-            Register
-          </button>
-        </div>
-      </header>
+      {/* Dynamic authentication navbar */}
+      <Navbar />
 
       <main>
 
-        {/* Hero section */}
+        {/* HERO SECTION */}
         <section className="hero" id="home">
 
           <span className="eyebrow">
@@ -397,7 +341,6 @@ function HomePage() {
             internships and career opportunities from across India.
           </p>
 
-          {/* Search */}
           <form className="search-panel" onSubmit={handleSearch}>
 
             <label className="search-field">
@@ -407,7 +350,9 @@ function HomePage() {
                 type="search"
                 placeholder="e.g. Software Developer"
                 value={keyword}
-                onChange={(event) => setKeyword(event.target.value)}
+                onChange={(event) =>
+                  setKeyword(event.target.value)
+                }
               />
             </label>
 
@@ -418,7 +363,9 @@ function HomePage() {
                 type="search"
                 placeholder="e.g. Hyderabad or Remote"
                 value={location}
-                onChange={(event) => setLocation(event.target.value)}
+                onChange={(event) =>
+                  setLocation(event.target.value)
+                }
               />
             </label>
 
@@ -463,17 +410,27 @@ function HomePage() {
 
         </section>
 
-        {/* Public leadership information - UDAAN Careers is an independent platform */}
+        {/* LEADERSHIP SECTION */}
         <section className="leadership-section" id="leadership">
+
           <div className="section-heading leadership-heading">
             <div>
-              <span className="eyebrow">LEADERSHIP &amp; GOVERNANCE</span>
-              <h2>Leadership of India &amp; Andhra Pradesh</h2>
+              <span className="eyebrow">
+                LEADERSHIP &amp; GOVERNANCE
+              </span>
+
+              <h2>
+                Leadership of India &amp; Andhra Pradesh
+              </h2>
             </div>
-            <p>Public leadership across national and state governance.</p>
+
+            <p>
+              Public leadership across national and state governance.
+            </p>
           </div>
 
           <div className="leadership-grid">
+
             <article className="leader-card">
               <div className="leader-photo-wrap">
                 <img
@@ -484,10 +441,16 @@ function HomePage() {
                   referrerPolicy="no-referrer"
                 />
               </div>
+
               <div className="leader-info">
                 <h3>Narendra Modi</h3>
                 <p>Prime Minister of India</p>
-                <a href="https://www.pmindia.gov.in/en/" target="_blank" rel="noreferrer">
+
+                <a
+                  href="https://www.pmindia.gov.in/en/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   Official profile
                 </a>
               </div>
@@ -503,10 +466,16 @@ function HomePage() {
                   referrerPolicy="no-referrer"
                 />
               </div>
+
               <div className="leader-info">
                 <h3>N. Chandrababu Naidu</h3>
                 <p>Chief Minister of Andhra Pradesh</p>
-                <a href="https://www.ap.gov.in/" target="_blank" rel="noreferrer">
+
+                <a
+                  href="https://www.ap.gov.in/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   Andhra Pradesh Government
                 </a>
               </div>
@@ -522,10 +491,16 @@ function HomePage() {
                   referrerPolicy="no-referrer"
                 />
               </div>
+
               <div className="leader-info">
                 <h3>Pawan Kalyan</h3>
                 <p>Deputy Chief Minister of Andhra Pradesh</p>
-                <a href="https://www.ap.gov.in/" target="_blank" rel="noreferrer">
+
+                <a
+                  href="https://www.ap.gov.in/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   Andhra Pradesh Government
                 </a>
               </div>
@@ -541,29 +516,44 @@ function HomePage() {
                   referrerPolicy="no-referrer"
                 />
               </div>
+
               <div className="leader-info">
                 <h3>Nara Lokesh</h3>
-                <p>Minister for IT, Electronics &amp; Communications, Andhra Pradesh</p>
-                <a href="https://itec.ap.gov.in/" target="_blank" rel="noreferrer">
+
+                <p>
+                  Minister for IT, Electronics &amp; Communications,
+                  Andhra Pradesh
+                </p>
+
+                <a
+                  href="https://itec.ap.gov.in/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   AP IT Department
                 </a>
               </div>
             </article>
+
           </div>
 
           <p className="leadership-disclaimer">
-            Public-information display only. UDAAN Careers is an independent job
-            platform and is not affiliated with, operated by, or endorsed by any
-            government authority or the individuals shown.
+            Public-information display only. UDAAN Careers is an independent
+            job platform and is not affiliated with, operated by, or endorsed
+            by any government authority or the individuals shown.
           </p>
+
         </section>
 
-        {/* Categories */}
+        {/* CATEGORIES SECTION */}
         <section className="section" id="categories">
 
           <div className="section-heading">
             <div>
-              <span className="eyebrow">EXPLORE OPPORTUNITIES</span>
+              <span className="eyebrow">
+                EXPLORE OPPORTUNITIES
+              </span>
+
               <h2>Find the right path for you</h2>
             </div>
 
@@ -577,7 +567,9 @@ function HomePage() {
             {categories.map((category) => (
               <button
                 className={`category-card ${
-                  activeFilter === category.filter ? "selected" : ""
+                  activeFilter === category.filter
+                    ? "selected"
+                    : ""
                 }`}
                 key={category.title}
                 type="button"
@@ -598,9 +590,10 @@ function HomePage() {
             ))}
 
           </div>
+
         </section>
 
-        {/* Jobs section */}
+        {/* FEATURED JOBS SECTION */}
         <section className="section jobs-section" id="jobs">
 
           <div className="section-heading">
@@ -633,14 +626,16 @@ function HomePage() {
 
           </div>
 
-          {/* Filters */}
+          {/* FILTER TABS */}
           <div className="filter-tabs">
 
             {filters.map(([filter, label]) => (
               <button
                 type="button"
                 key={filter}
-                className={activeFilter === filter ? "active" : ""}
+                className={
+                  activeFilter === filter ? "active" : ""
+                }
                 onClick={() => selectCategory(filter)}
               >
                 {label}
@@ -649,9 +644,10 @@ function HomePage() {
 
           </div>
 
-          {/* Loading state */}
+          {/* LOADING */}
           {loading && (
             <div className="loading-state" role="status">
+
               <div
                 style={{
                   width: "34px",
@@ -664,19 +660,24 @@ function HomePage() {
                 }}
               />
 
-              <p>Fetching opportunities from UDAAN Careers...</p>
+              <p>
+                Fetching opportunities from UDAAN Careers...
+              </p>
 
               <style>
                 {`
                   @keyframes udaan-spin {
-                    to { transform: rotate(360deg); }
+                    to {
+                      transform: rotate(360deg);
+                    }
                   }
                 `}
               </style>
+
             </div>
           )}
 
-          {/* API error state */}
+          {/* ERROR */}
           {!loading && error && (
             <div
               className="error-state"
@@ -690,9 +691,16 @@ function HomePage() {
                 borderRadius: "12px",
               }}
             >
-              <h3>Unable to load job opportunities</h3>
+              <h3>
+                Unable to load job opportunities
+              </h3>
 
-              <p style={{ margin: "10px 0", color: "#991b1b" }}>
+              <p
+                style={{
+                  margin: "10px 0",
+                  color: "#991b1b",
+                }}
+              >
                 {error}
               </p>
 
@@ -703,16 +711,20 @@ function HomePage() {
               >
                 Try Again
               </button>
+
             </div>
           )}
 
-          {/* Actual jobs from PostgreSQL */}
+          {/* JOB CARDS */}
           {!loading && !error && (
             <>
               <div className="job-grid">
 
                 {filteredJobs.map((job) => (
-                  <article className="job-card" key={job.id}>
+                  <article
+                    className="job-card"
+                    key={job.id}
+                  >
 
                     <div className="job-card-top">
 
@@ -731,20 +743,26 @@ function HomePage() {
                     <h3>{job.title}</h3>
 
                     <p className="company">
-                      {job.company_name || "Company not specified"}
+                      {job.company_name ||
+                        "Company not specified"}
                     </p>
 
                     <p className="job-detail">
-                      <span>⌖</span> {getJobLocation(job)}
+                      <span>⌖</span>{" "}
+                      {getJobLocation(job)}
                     </p>
 
                     <p className="job-detail">
-                      <span>▣</span> {job.category || "General"}
+                      <span>▣</span>{" "}
+                      {job.category || "General"}
                     </p>
 
                     <p className="job-detail">
                       <span>₹</span>{" "}
-                      {formatSalary(job.salary_min, job.salary_max)}
+                      {formatSalary(
+                        job.salary_min,
+                        job.salary_max
+                      )}
                     </p>
 
                     <p className="job-description">
@@ -755,7 +773,7 @@ function HomePage() {
                     <button
                       className="details-button"
                       type="button"
-                      onClick={() => setSelectedJob(job)}
+                      onClick={() => handleJobClick(job)}
                     >
                       View details →
                     </button>
@@ -765,7 +783,7 @@ function HomePage() {
 
               </div>
 
-              {/* Empty state */}
+              {/* EMPTY STATE */}
               {filteredJobs.length === 0 && (
                 <div className="empty-state">
 
@@ -790,31 +808,39 @@ function HomePage() {
 
                 </div>
               )}
+
             </>
           )}
 
-          {/* Pagination information from backend */}
+          {/* PAGINATION INFORMATION */}
           {!loading && !error && pagination && (
             <p
               className="results-count"
-              style={{ marginTop: "20px", textAlign: "center" }}
+              style={{
+                marginTop: "20px",
+                textAlign: "center",
+              }}
             >
-              Showing page {pagination.page} of {pagination.totalPages}
+              Showing page {pagination.page} of{" "}
+              {pagination.totalPages}
               {" · "}
               {pagination.total} published opportunities
             </p>
           )}
 
           <p className="demo-note">
-            Job information is provided by employers and recruitment sources.
-            Always review eligibility, deadlines and application details before
-            applying.
+            Job information is provided by employers and recruitment
+            sources. Always review eligibility, deadlines and application
+            details before applying.
           </p>
 
         </section>
 
-        {/* Government recruitment section */}
-        <section className="government-banner" id="government">
+        {/* GOVERNMENT SECTION */}
+        <section
+          className="government-banner"
+          id="government"
+        >
 
           <div className="government-content">
 
@@ -844,7 +870,7 @@ function HomePage() {
 
         </section>
 
-        {/* CTA */}
+        {/* CTA SECTION */}
         <section className="cta-section">
 
           <span className="eyebrow">
@@ -854,16 +880,14 @@ function HomePage() {
           <h2>Your next opportunity starts here.</h2>
 
           <p>
-            Create your applicant profile and prepare to discover opportunities
-            that match your skills and ambitions.
+            Create your applicant profile and prepare to discover
+            opportunities that match your skills and ambitions.
           </p>
 
           <button
             className="register-button"
             type="button"
-            onClick={() => {
-              window.location.href = "/register";
-            }}
+            onClick={() => navigate("/register")}
           >
             Create Your Account →
           </button>
@@ -872,7 +896,7 @@ function HomePage() {
 
       </main>
 
-      {/* Footer */}
+      {/* FOOTER */}
       <footer className="footer">
 
         <div className="footer-main">
@@ -881,8 +905,8 @@ function HomePage() {
             <strong>UDAAN Careers</strong>
 
             <p>
-              An independent platform for discovering career opportunities
-              across India.
+              An independent platform for discovering career
+              opportunities across India.
             </p>
           </div>
 
@@ -898,7 +922,8 @@ function HomePage() {
         <div className="footer-bottom">
 
           <small>
-            © {new Date().getFullYear()} UDAAN Careers. All rights reserved.
+            © {new Date().getFullYear()} UDAAN Careers.
+            All rights reserved.
           </small>
 
           <small>
@@ -909,192 +934,13 @@ function HomePage() {
 
       </footer>
 
-      {/* Job details modal */}
-      {selectedJob && (
-        <div
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              setSelectedJob(null);
-            }
-          }}
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 1000,
-            background: "rgba(7, 31, 56, 0.72)",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            padding: "20px",
-            overflowY: "auto",
-          }}
-        >
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="job-modal-title"
-            style={{
-              background: "#ffffff",
-              width: "100%",
-              maxWidth: "680px",
-              maxHeight: "90vh",
-              overflowY: "auto",
-              borderRadius: "14px",
-              padding: "28px",
-              position: "relative",
-              boxShadow: "0 20px 60px rgba(0,0,0,0.25)",
-            }}
-          >
-            <button
-              type="button"
-              aria-label="Close job details"
-              onClick={() => setSelectedJob(null)}
-              style={{
-                position: "absolute",
-                top: "16px",
-                right: "18px",
-                border: "none",
-                background: "transparent",
-                fontSize: "26px",
-                color: "#153b66",
-              }}
-            >
-              ×
-            </button>
-
-            <span
-              style={{
-                color: "#c87516",
-                fontWeight: 700,
-                fontSize: "12px",
-                textTransform: "uppercase",
-              }}
-            >
-              {selectedJob.sector === "government"
-                ? "Government opportunity"
-                : "Private sector opportunity"}
-            </span>
-
-            <h2
-              id="job-modal-title"
-              style={{
-                marginTop: "12px",
-                marginBottom: "8px",
-                paddingRight: "25px",
-              }}
-            >
-              {selectedJob.title}
-            </h2>
-
-            <p style={{ color: "#64748b", marginBottom: "20px" }}>
-              {selectedJob.company_name || "Company not specified"}
-            </p>
-
-            <hr style={{ border: 0, borderTop: "1px solid #dce3eb" }} />
-
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-                gap: "18px",
-                margin: "22px 0",
-              }}
-            >
-              <div>
-                <strong>Location</strong>
-                <p>{getJobLocation(selectedJob)}</p>
-              </div>
-
-              <div>
-                <strong>Employment type</strong>
-                <p>{formatJobType(selectedJob.job_type)}</p>
-              </div>
-
-              <div>
-                <strong>Category</strong>
-                <p>{selectedJob.category || "Not specified"}</p>
-              </div>
-
-              <div>
-                <strong>Salary</strong>
-                <p>
-                  {formatSalary(
-                    selectedJob.salary_min,
-                    selectedJob.salary_max
-                  )}
-                </p>
-              </div>
-
-              <div>
-                <strong>Application deadline</strong>
-                <p>{formatDate(selectedJob.application_deadline)}</p>
-              </div>
-
-              <div>
-                <strong>Remote work</strong>
-                <p>{selectedJob.is_remote ? "Available" : "Not specified"}</p>
-              </div>
-            </div>
-
-            <hr style={{ border: 0, borderTop: "1px solid #dce3eb" }} />
-
-            <h3 style={{ marginTop: "22px", marginBottom: "10px" }}>
-              Job Description
-            </h3>
-
-            <p style={{ whiteSpace: "pre-wrap", color: "#475569" }}>
-              {selectedJob.description || "No description provided."}
-            </p>
-
-            <h3 style={{ marginTop: "22px", marginBottom: "10px" }}>
-              Eligibility Requirements
-            </h3>
-
-            <p style={{ whiteSpace: "pre-wrap", color: "#475569" }}>
-              {selectedJob.eligibility || "Eligibility information not provided."}
-            </p>
-
-            {externalUrl ? (
-              <a
-                href={externalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="details-button"
-                style={{
-                  display: "inline-block",
-                  marginTop: "24px",
-                  textAlign: "center",
-                  textDecoration: "none",
-                }}
-              >
-                {applicationUrl
-                  ? "Proceed to Application ↗"
-                  : "Visit Recruitment Source ↗"}
-              </a>
-            ) : (
-              <p
-                style={{
-                  marginTop: "24px",
-                  padding: "14px",
-                  background: "#fff7ed",
-                  color: "#9a5410",
-                  borderRadius: "8px",
-                }}
-              >
-                An application link has not yet been provided for this
-                opportunity. Please contact the employer for application
-                details.
-              </p>
-            )}
-
-          </section>
-        </div>
-      )}
-
     </div>
   );
 }
+
+// ============================================================
+// PROTECTED ROUTE
+// ============================================================
 
 function ProtectedRoute({ allowedRoles, children }) {
   const { loading, isAuthenticated, user } = useAuth();
@@ -1111,7 +957,14 @@ function ProtectedRoute({ allowedRoles, children }) {
     return <Navigate to="/login" replace />;
   }
 
-  if (allowedRoles && !allowedRoles.includes(user?.role)) {
+  if (
+    allowedRoles &&
+    !allowedRoles.includes(user?.role)
+  ) {
+    if (user?.role === "admin") {
+      return <Navigate to="/admin/dashboard" replace />;
+    }
+
     if (user?.role === "employer") {
       return <Navigate to="/employer/dashboard" replace />;
     }
@@ -1126,14 +979,42 @@ function ProtectedRoute({ allowedRoles, children }) {
   return children;
 }
 
+// ============================================================
+// APPLICATION ROUTES
+// ============================================================
+
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<HomePage />} />
 
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="/verify-email" element={<VerifyEmail />} />
+      <Route
+        path="/"
+        element={<HomePage />}
+      />
+
+      <Route
+        path="/login"
+        element={<Login />}
+      />
+
+      <Route
+        path="/register"
+        element={<Register />}
+      />
+
+      <Route
+        path="/verify-email"
+        element={<VerifyEmail />}
+      />
+
+      <Route
+        path="/admin/dashboard"
+        element={
+          <ProtectedRoute allowedRoles={["admin"]}>
+            <AdminDashboard />
+          </ProtectedRoute>
+        }
+      />
 
       <Route
         path="/profile"
@@ -1162,7 +1043,61 @@ function App() {
         }
       />
 
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route
+        path="/jobs"
+        element={
+          <ProtectedRoute allowedRoles={["job_seeker"]}>
+            <JobSearch />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/jobs/:jobId"
+        element={<JobDetails />}
+      />
+
+      <Route
+        path="/saved-jobs"
+        element={
+          <ProtectedRoute allowedRoles={["job_seeker"]}>
+            <SavedJobs />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/my-applications"
+        element={
+          <ProtectedRoute allowedRoles={["job_seeker"]}>
+            <MyApplications />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/resume-generator"
+        element={
+          <ProtectedRoute allowedRoles={["job_seeker"]}>
+            <ResumeGenerator />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/opportunity/:jobId"
+        element={
+          <ProtectedRoute>
+            <OpportunityDetails />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="*"
+        element={<Navigate to="/" replace />}
+      />
+
     </Routes>
   );
 }

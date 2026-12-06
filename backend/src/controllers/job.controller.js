@@ -1,10 +1,12 @@
 
 import { createJobSchema } from "../validators/job.validator.js";
+
 import {
   createJobDraft,
   getEmployerJobs,
   getPublishedJobs,
   publishJob,
+  getPublishedJobById,
 } from "../services/job.service.js";
 
 export async function createJob(req, res, next) {
@@ -22,8 +24,6 @@ export async function createJob(req, res, next) {
       });
     }
 
-    // The employer ID comes from the verified JWT middleware,
-    // never from the request body.
     const job = await createJobDraft(
       req.user.id,
       validation.data
@@ -32,15 +32,12 @@ export async function createJob(req, res, next) {
     return res.status(201).json({
       success: true,
       message: "Job draft created successfully.",
-      data: {
-        job,
-      },
+      data: { job },
     });
   } catch (error) {
     return next(error);
   }
 }
-
 
 export async function getMyJobs(req, res, next) {
   try {
@@ -59,14 +56,10 @@ export async function getMyJobs(req, res, next) {
   }
 }
 
-
-
-
 export async function getPublicJobs(req, res, next) {
   try {
     const { title, location, sector, job_type, is_remote } = req.query;
 
-    // Validate sector
     if (sector && !["private", "government"].includes(sector)) {
       return res.status(400).json({
         success: false,
@@ -74,7 +67,6 @@ export async function getPublicJobs(req, res, next) {
       });
     }
 
-    // Validate job type
     const allowedJobTypes = [
       "full_time",
       "part_time",
@@ -90,7 +82,6 @@ export async function getPublicJobs(req, res, next) {
       });
     }
 
-    // Validate remote filter
     if (
       is_remote !== undefined &&
       !["true", "false"].includes(is_remote)
@@ -101,7 +92,6 @@ export async function getPublicJobs(req, res, next) {
       });
     }
 
-    // Validate pagination
     const pageValue = req.query.page ?? "1";
     const limitValue = req.query.limit ?? "10";
 
@@ -125,7 +115,8 @@ export async function getPublicJobs(req, res, next) {
     ) {
       return res.status(400).json({
         success: false,
-        message: "page must be a safe positive integer and limit must be between 1 and 100.",
+        message:
+          "page must be a safe positive integer and limit must be between 1 and 100.",
       });
     }
 
@@ -154,9 +145,35 @@ export async function getPublicJobs(req, res, next) {
   }
 }
 
+export async function getJobById(req, res, next) {
+  try {
+    const jobId = Number(req.params.id);
 
+    if (!Number.isSafeInteger(jobId) || jobId <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid job ID.",
+      });
+    }
 
+    const job = await getPublishedJobById(jobId);
 
+    if (!job) {
+      return res.status(404).json({
+        success: false,
+        message: "Job not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Job details retrieved successfully.",
+      data: { job },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
 
 export async function publishJobController(req, res, next) {
   try {
@@ -174,13 +191,9 @@ export async function publishJobController(req, res, next) {
     return res.status(200).json({
       success: true,
       message: "Job published successfully.",
-      data: {
-        job,
-      },
+      data: { job },
     });
   } catch (error) {
     return next(error);
   }
 }
-
-

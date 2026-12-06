@@ -1,4 +1,3 @@
-
 import { z } from "zod";
 
 const optionalText = (maxLength, fieldName) =>
@@ -16,10 +15,18 @@ const salarySchema = z
   .nullable()
   .optional();
 
+function isValidHttpUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 export const createJobSchema = z
   .object({
-    company_id: z
-      .coerce
+    company_id: z.coerce
       .number()
       .int("Company ID must be an integer")
       .positive("Company ID must be positive"),
@@ -54,8 +61,25 @@ export const createJobSchema = z
     salary_max: salarySchema,
 
     eligibility: optionalText(5000, "Eligibility"),
-    application_url: optionalText(2000, "Application URL"),
+
+    application_url: z
+      .string()
+      .trim()
+      .min(1, "External application URL is required")
+      .max(2000, "Application URL is too long"),
+
     source_url: optionalText(2000, "Source URL"),
+
+    required_skills: z
+      .array(
+        z
+          .string()
+          .trim()
+          .min(1, "Skill cannot be empty")
+          .max(100, "Each skill must be 100 characters or fewer")
+      )
+      .max(50, "Maximum 50 required skills are allowed")
+      .default([]),
 
     application_deadline: z
       .string()
@@ -77,10 +101,7 @@ export const createJobSchema = z
       });
     }
 
-    if (
-      job.sector === "government" &&
-      !job.source_url
-    ) {
+    if (job.sector === "government" && !job.source_url) {
       ctx.addIssue({
         code: "custom",
         path: ["source_url"],
@@ -88,10 +109,7 @@ export const createJobSchema = z
       });
     }
 
-    if (
-      job.application_url &&
-      !isValidHttpUrl(job.application_url)
-    ) {
+    if (!isValidHttpUrl(job.application_url)) {
       ctx.addIssue({
         code: "custom",
         path: ["application_url"],
@@ -99,10 +117,7 @@ export const createJobSchema = z
       });
     }
 
-    if (
-      job.source_url &&
-      !isValidHttpUrl(job.source_url)
-    ) {
+    if (job.source_url && !isValidHttpUrl(job.source_url)) {
       ctx.addIssue({
         code: "custom",
         path: ["source_url"],
@@ -120,13 +135,16 @@ export const createJobSchema = z
         message: "Application deadline cannot be in the past",
       });
     }
-  });
 
-function isValidHttpUrl(value) {
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
+    const normalizedSkills = job.required_skills.map((skill) =>
+      skill.toLowerCase()
+    );
+
+    if (new Set(normalizedSkills).size !== normalizedSkills.length) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["required_skills"],
+        message: "Duplicate required skills are not allowed",
+      });
+    }
+  });
