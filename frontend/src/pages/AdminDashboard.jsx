@@ -194,46 +194,56 @@ export default function AdminDashboard() {
     }
   }
 
-  async function reviewCompany(company, status) {
-    let reason = "";
+  
+async function reviewCompany(company, status) {
+  let reason = "";
 
-    if (status === "rejected") {
-      reason = window.prompt(
-        "Enter the reason for rejecting this company:"
-      );
+  if (status === "rejected") {
+    reason = window.prompt(
+      "Enter the reason for rejecting this company:"
+    );
 
-      if (!reason?.trim()) {
-        setError("A rejection reason is required.");
-        return;
-      }
-    } else if (
-      !window.confirm(`Approve ${company.name || "this company"}?`)
-    ) {
+    if (!reason?.trim()) {
+      setError("A rejection reason is required.");
       return;
     }
-
-    try {
-      setError("");
-      setNotice("");
-
-      const response = await apiRequest(
-        `/admin/companies/${company.id}/verification`,
-        {
-          method: "PATCH",
-          body: { status, reason: reason.trim() },
-        }
-      );
-
-      if (!response?.success) {
-        throw new Error(response?.message || "Unable to review company.");
-      }
-
-      setNotice(`Company ${status} successfully.`);
-      await loadCompanies();
-    } catch (err) {
-      setError(err.message || "Unable to review company.");
-    }
+  } else if (
+    !window.confirm(`Approve ${company.name || "this company"}?`)
+  ) {
+    return;
   }
+
+  try {
+    setError("");
+    setNotice("");
+
+    const response = await apiRequest(
+      `/admin/companies/${company.id}/verification`,
+      {
+        method: "PATCH",
+        body: {
+          verification_status: status,
+          reason: reason.trim(),
+        },
+      }
+    );
+
+    if (!response?.success) {
+      throw new Error(
+        response?.message || "Unable to review company."
+      );
+    }
+
+    setNotice(
+      response.message || `Company ${status} successfully.`
+    );
+
+    await loadCompanies();
+  } catch (err) {
+    setError(err.message || "Unable to review company.");
+  }
+}
+
 
   async function updateJobStatus(job, status) {
     if (
